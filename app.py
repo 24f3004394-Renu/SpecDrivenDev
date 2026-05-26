@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, jsonify
 import json
 import os
+import random
 from datetime import datetime
 
 app = Flask(__name__)
@@ -129,6 +130,23 @@ def get_stats():
         "unwatched": unwatched,
         "avg_rating": round(avg_rating, 1)
     })
+
+
+@app.route("/api/recommend", methods=["GET"])
+def get_recommendation():
+    """Get a random movie recommendation."""
+    movies = load_movies()
+    
+    if not movies:
+        return jsonify({"error": "No movies in your list"}), 404
+    
+    # First, try to find an unwatched movie
+    unwatched = [m for m in movies if not m["watched"]]
+    if unwatched:
+        return jsonify(random.choice(unwatched))
+    
+    # If all movies are watched, return a random movie from the list
+    return jsonify(random.choice(movies))
 
 
 if __name__ == "__main__":

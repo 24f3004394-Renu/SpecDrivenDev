@@ -234,6 +234,61 @@
             font-size: 1.2em;
         }
 
+        .recommendation-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .recommendation-card h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .recommendation-btn {
+            width: 100%;
+            background: white;
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .recommendation-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .recommendation-content {
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .recommendation-content.show {
+            display: block;
+        }
+
+        .recommendation-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-meta {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .recommendation-status {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            font-size: 0.85em;
+            display: inline-block;
+        }
+
         @media (max-width: 768px) {
             .main-content {
                 grid-template-columns: 1fr;
@@ -334,6 +389,16 @@
                     <div class="stat">
                         <span class="stat-label">Avg Rating</span>
                         <span class="stat-value" id="avgRatingStats">0</span>
+                    </div>
+                </div>
+
+                <div class="recommendation-card">
+                    <h3>🎯 What Should I Watch?</h3>
+                    <button class="recommendation-btn" onclick="getRecommendation()">Get Recommendation</button>
+                    <div id="recommendationContent" class="recommendation-content">
+                        <div class="recommendation-title" id="recommendationTitle"></div>
+                        <div class="recommendation-meta" id="recommendationMeta"></div>
+                        <div class="recommendation-status" id="recommendationStatus"></div>
                     </div>
                 </div>
             </div>
@@ -501,6 +566,31 @@
                 "'": '&#039;'
             };
             return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function getRecommendation() {
+            fetch('/api/recommend')
+                .then(res => {
+                    if (res.status === 404) {
+                        showToast('Add some movies first!', 'error');
+                        return null;
+                    }
+                    return res.json();
+                })
+                .then(movie => {
+                    if (!movie) return;
+                    
+                    const content = document.getElementById('recommendationContent');
+                    document.getElementById('recommendationTitle').textContent = escapeHtml(movie.title);
+                    document.getElementById('recommendationMeta').textContent = `Year: ${movie.year} ${movie.rating > 0 ? `• Rating: ${movie.rating}/10` : ''}`;
+                    
+                    const statusText = movie.watched ? '✓ Already watched' : '✗ Not yet watched';
+                    document.getElementById('recommendationStatus').textContent = statusText;
+                    
+                    content.classList.add('show');
+                    showToast('Recommendation ready!');
+                })
+                .catch(err => showToast('Error getting recommendation', 'error'));
         }
     </script>
 </body>
